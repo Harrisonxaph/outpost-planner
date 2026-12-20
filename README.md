@@ -7,6 +7,8 @@ runs in a Web Worker so the page never freezes.
 
 No model is trained in this project, and no AI output is used as training data.
 
+**Try it:** https://harrisonxaph.github.io/outpost-planner/ (on iPhone: Share → Add to Home Screen; works offline after the first visit).
+
 ## Stages
 
 | Stage | What | Status |
