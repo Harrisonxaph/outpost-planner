@@ -1,21 +1,15 @@
 // Runs HiGHS on the model and turns the answer back into a readable plan.
 // Works the same in Node (tests) and in the browser worker: the caller passes
 // in a loaded HiGHS instance.
-import { buildModel, BuildOptions, Job, RuleId, assignmentKey } from '../model/build';
+import { buildModel, BuildOptions, Job, RuleId, HARD_IDS, assignmentKey } from '../model/build';
+import { describeRule } from '../model/custom';
 import { toLP } from '../model/writers';
 import { Scenario, RULE_NAMES } from '../model/scenario';
 
 export interface Highs { solve(lp: string, options?: Record<string, unknown>): any }
 
-export interface Assignment {
-  jobId: string;
-  taskId: string;
-  taskName: string;
-  start: number;     // slot (hour of the week)
-  duration: number;
-  people: string[];
-}
-export interface Plan { assignments: Assignment[] }
+import type { Plan, Assignment } from '../model/plan';
+export type { Plan, Assignment };
 
 export interface SolveResult {
   // optimal = proven best; feasible = a valid plan, maybe not the best;
@@ -62,38 +56,52 @@ export function planKeys(plan: Plan): Set<string> {
 }
 
 // ---------------- Clash report ----------------
-// When no plan exists, find a smallest group of hard rules that cannot all
-// hold together. Method ("deletion filter"): start with every rule switched
-// on. Try switching each rule off in turn. If the problem is STILL impossible
-// without it, that rule is not needed for the clash, so leave it off.
-// The rules left on at the end clash: drop any one of them and a plan exists.
+// When no plan exists, find a smallest group of rules that cannot all hold
+// together. Method ("deletion filter"): start with every rule switched on. Try
+// switching each rule off in turn. If the problem is STILL impossible without
+// it, that rule is not needed for the clash, so leave it off. The rules left
+// on at the end clash: drop any one of them and a plan exists.
 export interface ClashReport {
   rules: { id: RuleId; name: string }[];
-  // True if the work list itself is impossible even with every rule off
-  // (for example a task nobody on the base can do).
+  // True if the work list and the week's facts are impossible even with every
+  // rule off (for example a briefing that needs more people than the base has).
   demandAlone: boolean;
   solves: number;
 }
 
-const ALL: RuleId[] = ['R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7'];
 const NO_PENALTIES = { S1: 0, S2: 0, S3: 0, S4: 0 };
+
+// Every rule that can be switched off in this scenario: R1-R7 plus custom rules.
+export function switchableRules(sc: Scenario): RuleId[] {
+  return [...HARD_IDS, ...(sc.customRules ?? []).map((r, i) => (r.id ?? `C${i + 1}`) as RuleId)];
+}
+
+// A plain-English name for any rule ID.
+export function ruleName(sc: Scenario, id: RuleId): string {
+  if (id in RULE_NAMES) return RULE_NAMES[id as keyof typeof RULE_NAMES];
+  const i = (sc.customRules ?? []).findIndex((r, k) => (r.id ?? `C${k + 1}`) === id);
+  return i >= 0 ? `Custom: ${describeRule(sc.customRules![i])}` : id;
+}
 
 export function findClash(highs: Highs, sc: Scenario, opts: SolveOptions = {}): ClashReport {
   let solves = 0;
-  // Only feasibility matters here, so penalties are switched off (much faster).
+  const all = switchableRules(sc);
+  // Only "is there any plan?" matters here, so penalties are off (much faster).
   const possible = (rulesOn: RuleId[]) => {
     solves++;
-    const off = ALL.filter((r) => !rulesOn.includes(r));
-    const res = solve(highs, sc, { ...opts, weights: NO_PENALTIES, rulesOff: off, timeLimitSec: opts.timeLimitSec ?? 20 });
+    const res = solve(highs, sc, {
+      ...opts, previous: undefined, weights: NO_PENALTIES,
+      rulesOff: all.filter((r) => !rulesOn.includes(r)), timeLimitSec: opts.timeLimitSec ?? 20,
+    });
     // If time runs out we can't tell; treat it as "possible" so the rule is kept (cautious).
     return res.status !== 'infeasible';
   };
-  const startOn = ALL.filter((r) => !(opts.rulesOff ?? []).includes(r));
+  const startOn = all.filter((r) => !(opts.rulesOff ?? []).includes(r));
   if (!possible([])) return { rules: [], demandAlone: true, solves };
   let on = [...startOn];
   for (const r of startOn) {
     const without = on.filter((x) => x !== r);
     if (!possible(without)) on = without;
   }
-  return { rules: on.map((id) => ({ id, name: RULE_NAMES[id] })), demandAlone: false, solves };
+  return { rules: on.map((id) => ({ id, name: ruleName(sc, id) })), demandAlone: false, solves };
 }

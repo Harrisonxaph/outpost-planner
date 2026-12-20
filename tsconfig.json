@@ -4,5 +4,5 @@
     "strict": true, "skipLibCheck": true, "noEmit": true,
     "lib": ["ES2022", "DOM", "WebWorker"], "types": ["node", "vite/client"]
   },
-  "include": ["src", "spike", "test"]
+  "include": ["src", "spike", "test", "scripts"]
 }

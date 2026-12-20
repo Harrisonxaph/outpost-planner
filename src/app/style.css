@@ -1,0 +1,159 @@
+/* Outpost Planner: a control-room look for a moon base.
+   Colours are named after base materials; see README "Design" for why. */
+:root {
+  --basalt: #1A2130;     /* page */
+  --regolith: #283142;   /* panels */
+  --seam: #3A465C;       /* borders */
+  --dust: #E4DFD2;       /* text */
+  --dust-dim: #A9A69C;   /* secondary text */
+  --sodium: #F0A239;     /* change, attention */
+  --oxygen: #7CC4D6;     /* information, actions */
+  --alarm: #E8735A;      /* broken rules */
+  --sun: #3B3A2E;        /* daylight hours */
+  --radius-s: 4px;
+  --radius-m: 10px;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--basalt);
+  color: var(--dust);
+  font: 400 1rem/1.5 'Barlow', system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+
+h1, h2, h3, summary, .days button, .grid th {
+  font-family: 'Barlow Semi Condensed', 'Barlow', system-ui, sans-serif;
+}
+
+.masthead { padding: 1.5rem 1rem 0.5rem; max-width: 46rem; margin: 0 auto; }
+.masthead h1 { font-size: 2.1rem; font-weight: 600; line-height: 1.1; margin: 0; letter-spacing: 0.01em; }
+.sub { margin: 0.35rem 0 0; color: var(--dust-dim); max-width: 34rem; }
+
+main { max-width: 46rem; margin: 0 auto; padding: 0 0.75rem 4rem; }
+
+h2 { font-size: 1.2rem; font-weight: 600; margin: 0 0 0.25rem; }
+h3 { font-size: 1.05rem; font-weight: 600; margin: 1.25rem 0 0.25rem; }
+.note { color: var(--dust-dim); font-size: 0.9rem; margin: 0 0 0.75rem; max-width: 38rem; }
+
+/* ---- controls ---- */
+.console { padding: 1rem 0.25rem; display: grid; gap: 0.6rem; }
+.field { display: grid; gap: 0.2rem; font-size: 0.9rem; color: var(--dust-dim); }
+select, input, textarea {
+  font: inherit; color: var(--dust); background: var(--regolith);
+  border: 1px solid var(--seam); border-radius: var(--radius-s); padding: 0.55rem 0.6rem; min-height: 44px;
+}
+textarea { resize: vertical; }
+button {
+  font: 600 1rem 'Barlow', system-ui, sans-serif; min-height: 44px; padding: 0.5rem 1rem;
+  border-radius: var(--radius-s); border: 1px solid var(--oxygen); cursor: pointer;
+}
+button.primary { background: var(--oxygen); color: var(--basalt); }
+button.quiet { background: transparent; color: var(--oxygen); }
+button:disabled { opacity: 0.45; cursor: progress; }
+:focus-visible { outline: 3px solid var(--sodium); outline-offset: 2px; }
+
+.status { margin: 0; min-height: 1.5em; }
+.crisis-log { margin: 0; color: var(--sodium); font-size: 0.9rem; white-space: pre-line; }
+.row { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 0.6rem; margin-bottom: 0.75rem; }
+
+/* ---- clash report ---- */
+.clash { border-left: 4px solid var(--alarm); background: var(--regolith); padding: 0.9rem 1rem; border-radius: 0 var(--radius-m) var(--radius-m) 0; margin-bottom: 1rem; }
+.clash ul { padding-left: 0; list-style: none; margin: 0.5rem 0 0; display: grid; gap: 0.5rem; }
+.clash li { display: flex; gap: 0.75rem; align-items: center; justify-content: space-between; }
+.clash button { min-height: 36px; padding: 0.25rem 0.75rem; flex: none; }
+
+/* ---- the timetable ---- */
+.board { background: var(--regolith); border-radius: var(--radius-m); padding: 0.75rem 0.5rem; }
+.days { display: flex; gap: 0.25rem; overflow-x: auto; margin-bottom: 0.5rem; }
+.days button {
+  flex: 1 0 auto; min-width: 2.75rem; background: transparent; color: var(--dust-dim);
+  border: 1px solid var(--seam); font-weight: 500; padding: 0.4rem 0.5rem;
+}
+.days button[aria-selected="true"] { background: var(--dust); color: var(--basalt); border-color: var(--dust); }
+
+.grid-wrap { overflow-x: auto; }
+.grid { border-collapse: separate; border-spacing: 2px; width: 100%; table-layout: fixed; }
+.grid th { font-weight: 500; font-size: 0.8rem; color: var(--dust-dim); padding: 0.15rem 0; }
+.grid thead th { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.grid tbody th { width: 2.6rem; text-align: right; padding-right: 0.35rem; }
+.grid tbody th.day-hour { color: var(--dust); background: var(--sun); border-radius: var(--radius-s); }
+.grid td {
+  height: 1.55rem; text-align: center; font-size: 0.8rem; font-weight: 600; border-radius: 3px;
+  background: #222A39; color: var(--basalt); padding: 0;
+}
+.grid td.filled { cursor: pointer; }
+.grid td.moved { box-shadow: inset 0 0 0 2px var(--sodium); }
+.grid td.frozen { opacity: 0.55; }
+.grid td.ill { background: repeating-linear-gradient(135deg, #3a2a2a 0 4px, #222A39 4px 8px); }
+@media (prefers-reduced-motion: no-preference) {
+  .grid td.moved { animation: glow 1.6s ease-out 1; }
+  @keyframes glow { from { box-shadow: inset 0 0 0 2px var(--sodium), 0 0 12px 2px var(--sodium); } }
+}
+
+/* One colour per task. Light text on the darker ones. */
+.t-watch { background: #5E6E8C !important; color: var(--dust) !important; }
+.t-life  { background: #7CC4D6 !important; }
+.t-maint { background: #B9A27A !important; }
+.t-hydro { background: #8DBF7A !important; }
+.t-med   { background: #D9A0B0 !important; }
+.t-comms { background: #A79BD6 !important; }
+.t-brief { background: var(--dust) !important; }
+.t-eva   { background: #E8C547 !important; }
+.t-repair{ background: var(--alarm) !important; }
+
+.legend { list-style: none; display: flex; flex-wrap: wrap; gap: 0.35rem 0.9rem; padding: 0; margin: 0.75rem 0 0; font-size: 0.85rem; }
+.legend span { display: inline-block; width: 1.3rem; text-align: center; border-radius: 3px; color: var(--basalt); font-weight: 600; margin-right: 0.3rem; }
+.hint { color: var(--dust-dim); font-size: 0.85rem; margin: 0.5rem 0 0; }
+
+/* ---- results ---- */
+.readout { display: grid; gap: 1rem; margin: 1.25rem 0; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); }
+.readout ul { padding-left: 1.1rem; margin: 0; }
+.readout li.bad { color: var(--alarm); }
+.readout li.good { color: var(--oxygen); }
+
+/* ---- panels ---- */
+.panel { border-top: 1px solid var(--seam); padding: 0.25rem 0.25rem 0.75rem; }
+.panel > summary { font-size: 1.2rem; font-weight: 600; padding: 0.75rem 0; cursor: pointer; }
+.panel[open] > summary { color: var(--oxygen); }
+.panel > button { margin: 0 0.5rem 0.5rem 0; }
+
+.switches { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.5rem; }
+.switches label { display: flex; gap: 0.6rem; align-items: flex-start; }
+.switches input { min-height: auto; width: 1.3rem; height: 1.3rem; margin-top: 0.15rem; accent-color: var(--oxygen); flex: none; }
+
+.slider { display: grid; grid-template-columns: 1fr 2.5rem; gap: 0 0.75rem; align-items: center; margin-bottom: 0.75rem; }
+.slider span { grid-column: 1 / -1; font-size: 0.9rem; }
+.slider input { min-height: auto; padding: 0; accent-color: var(--oxygen); }
+.slider output { text-align: right; font-weight: 600; }
+
+.table { border-collapse: collapse; width: 100%; font-size: 0.9rem; margin-top: 0.5rem; }
+.table th, .table td { text-align: left; padding: 0.35rem 0.4rem; border-bottom: 1px solid var(--seam); vertical-align: top; }
+.table td.pass { color: var(--oxygen); }
+.table td.fail { color: var(--alarm); }
+
+.readback { font-size: 1.05rem; margin: 0.5rem 0; min-height: 1.5em; }
+.errors { color: var(--alarm); padding-left: 1.1rem; margin: 0 0 0.5rem; }
+.custom-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.4rem; }
+.custom-list li { display: flex; justify-content: space-between; gap: 0.75rem; align-items: center; }
+.custom-list button { min-height: 36px; padding: 0.2rem 0.75rem; }
+.nl-out { margin: 0.75rem 0; }
+.nl-out pre { background: var(--basalt); padding: 0.6rem; border-radius: var(--radius-s); overflow-x: auto; font-size: 0.8rem; }
+
+/* ---- why sheet ---- */
+.sheet {
+  border: none; border-radius: var(--radius-m) var(--radius-m) 0 0; background: var(--regolith); color: var(--dust);
+  width: 100%; max-width: 46rem; margin: auto auto 0; padding: 1rem 1.1rem calc(1.25rem + env(safe-area-inset-bottom));
+  max-height: 85vh; overflow-y: auto;
+}
+.sheet::backdrop { background: rgb(10 14 22 / 0.65); }
+.sheet .close { float: right; background: transparent; color: var(--dust); border: none; font-size: 1.6rem; padding: 0 0.5rem; }
+.facts { padding-left: 1.1rem; }
+.facts li { margin-bottom: 0.3rem; }
+#why-whatif { display: grid; gap: 0.5rem; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+[hidden] { display: none !important; }

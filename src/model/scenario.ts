@@ -25,6 +25,7 @@ export interface TaskDef {
   needOneOf?: Skill[];     // at least one worker must have one of these
   isEva?: boolean;
   isWatch?: boolean;
+  window?: [number, number]; // one-off jobs: may only start in slots [from, to)
 }
 
 // A stretch of time when someone cannot work (illness, for example).
@@ -36,11 +37,16 @@ export interface Unavailable {
   reason: string;
 }
 
+// A stretch of time when no EVA may happen (a solar storm, for example).
+export interface NoEva { from: number; to: number; reason: string }
+
 export interface Scenario {
   days: number;
   crew: Person[];
   tasks: TaskDef[];
   unavailable?: Unavailable[];
+  noEva?: NoEva[];
+  customRules?: import('./custom').CustomRule[]; // rules added from templates (2d)
 }
 
 // Hours 0..23 helper: range(a, b) = a, a+1, ..., b

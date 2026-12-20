@@ -2,27 +2,134 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1A2130">
+  <meta name="description" content="A moon-base week timetable built by a constraint solver, in your browser.">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icon-192.png">
   <title>Outpost Planner</title>
 </head>
 <body>
-  <!-- Stage 1: deliberately plain. Styling comes in Stage 2. -->
-  <h1>Outpost Planner</h1>
-  <p>
-    <label>Scenario <select id="scenario"></select></label>
-    <button id="solve">Solve</button>
-  </p>
-  <p id="status">Press Solve.</p>
-  <div id="clash"></div>
-  <p>
-    <label>Day <select id="day"></select></label>
-  </p>
-  <table id="grid" border="1"></table>
-  <p id="legend"></p>
-  <h2>Penalty points</h2>
-  <ul id="score"></ul>
-  <h2>Rule check</h2>
-  <ul id="check"></ul>
+  <header class="masthead">
+    <h1>Outpost Meridian</h1>
+    <p class="sub">Eight crew, one week, seven hard rules. The solver runs on this device.</p>
+  </header>
+
+  <main>
+    <section class="console" aria-label="Plan the week">
+      <label class="field">Starting week
+        <select id="scenario"></select>
+      </label>
+      <button id="solve" class="primary">Plan the week</button>
+      <p id="status" class="status" role="status" aria-live="polite">Press “Plan the week”. The first plan takes about 8 seconds.</p>
+      <p id="crisis-log" class="crisis-log"></p>
+    </section>
+
+    <section id="clash" class="clash" hidden aria-live="polite"></section>
+
+    <section class="board" aria-label="Timetable">
+      <div id="days" class="days" role="tablist" aria-label="Day"></div>
+      <div class="grid-wrap"><table id="grid" class="grid"></table></div>
+      <p class="hint">Tap any filled cell to ask why it is there. Amber cells moved in the last re-plan.</p>
+      <ul id="legend" class="legend"></ul>
+    </section>
+
+    <section class="readout" aria-label="Results">
+      <div>
+        <h2>Rule check</h2>
+        <p class="note">Done by a separate checker that never looks at the solver's model.</p>
+        <ul id="check"></ul>
+      </div>
+      <div>
+        <h2>Penalty points</h2>
+        <p class="note">Soft rules: lower is better.</p>
+        <ul id="score"></ul>
+      </div>
+    </section>
+
+    <details class="panel" id="crisis-panel">
+      <summary>Crisis</summary>
+      <p class="note">Something goes wrong mid-week. Everything before the crisis stays as it was; the solver re-plans the rest and tries to move as little as possible.</p>
+      <div class="row">
+        <label class="field">What happens
+          <select id="crisis-kind">
+            <option value="illness">A crew member falls ill</option>
+            <option value="solar_storm">Solar storm (no EVA for 12 h)</option>
+            <option value="equipment_failure">Equipment failure (6 h repair, 2 engineers)</option>
+            <option value="double">Double crisis (illness and failure)</option>
+          </select>
+        </label>
+        <label class="field" id="crisis-person-f">Who
+          <select id="crisis-person"></select>
+        </label>
+        <label class="field" id="crisis-hours-f">For how long (hours)
+          <input id="crisis-hours" type="number" min="1" max="168" value="24" inputmode="numeric">
+        </label>
+        <label class="field">Day
+          <select id="crisis-day"></select>
+        </label>
+        <label class="field">Hour
+          <select id="crisis-hour"></select>
+        </label>
+      </div>
+      <button id="crisis-go" class="primary">Trigger and re-plan</button>
+      <button id="crisis-reset" class="quiet">Clear all crises</button>
+    </details>
+
+    <details class="panel">
+      <summary>Rules on and off</summary>
+      <p class="note">Switch a hard rule off to see what it was doing. Changes apply the next time you plan.</p>
+      <ul id="rules" class="switches"></ul>
+    </details>
+
+    <details class="panel">
+      <summary>Weights and trade-offs</summary>
+      <p class="note">How much each soft rule matters. The solver minimises weight × points.</p>
+      <div id="weights"></div>
+      <button id="sweep" class="quiet">Compare night fairness weights</button>
+      <p class="note">Solves five times (about 25 seconds) with only S1 and S2 switched on, to show what one costs the other.</p>
+      <table id="sweep-out" class="table"></table>
+    </details>
+
+    <details class="panel">
+      <summary>Add a rule (form)</summary>
+      <p class="note">Pick a template and fill it in. No code needed.</p>
+      <label class="field">Template <select id="tpl"></select></label>
+      <div id="tpl-fields" class="row"></div>
+      <p id="tpl-readback" class="readback"></p>
+      <ul id="tpl-errors" class="errors"></ul>
+      <button id="tpl-add" class="primary">Add rule</button>
+      <h3>Your rules</h3>
+      <ul id="custom-list" class="custom-list"></ul>
+    </details>
+
+    <details class="panel">
+      <summary>Add a rule (plain English)</summary>
+      <p class="note">A language model turns your sentence into one of the same templates. It only translates: the checks, your confirmation and the solver do the rest. Needs internet and your own Anthropic API key, which stays in this page's memory and is gone when you close it.</p>
+      <label class="field">API key
+        <input id="api-key" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-…">
+      </label>
+      <label class="field">Your rule
+        <textarea id="nl-text" rows="2" maxlength="300" placeholder="Okoro shouldn't work after 8pm"></textarea>
+      </label>
+      <button id="nl-go" class="primary">Translate</button>
+      <div id="nl-out" class="nl-out" aria-live="polite"></div>
+      <h3>Evaluation</h3>
+      <p class="note">Runs 30 test sentences through the model and scores them. That is 30 paid API calls (a few cents).</p>
+      <button id="eval-go" class="quiet">Run evaluation</button>
+      <p id="eval-sum" class="status"></p>
+      <table id="eval-out" class="table"></table>
+    </details>
+  </main>
+
+  <dialog id="why" class="sheet" aria-labelledby="why-title">
+    <form method="dialog"><button class="close" aria-label="Close">×</button></form>
+    <h2 id="why-title"></h2>
+    <ul id="why-facts" class="facts"></ul>
+    <div id="why-whatif"></div>
+    <p id="why-out" class="status" aria-live="polite"></p>
+  </dialog>
+
   <script type="module" src="/src/app/main.ts"></script>
 </body>
 </html>

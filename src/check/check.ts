@@ -5,6 +5,7 @@ import { Plan } from '../solver/solve';
 import { Scenario, qualified, LIMITS, range } from '../model/scenario';
 import { makeJobs, RuleId } from '../model/build';
 import { PREFERENCES, SoftWeights, DEFAULT_WEIGHTS } from '../model/rules';
+import { templateFor } from '../model/custom';
 
 export interface Violation { rule: RuleId | 'DEMAND' | 'AVAIL'; message: string }
 
@@ -102,7 +103,34 @@ export function checkPlan(sc: Scenario, plan: Plan, rulesOff: RuleId[] = []): Vi
     const gap = covered.findIndex((c) => !c);
     if (gap >= 0) v.push({ rule: 'R6', message: `nobody on watch at ${hh(gap)}` });
   }
+  // AVAIL: no EVA overlaps a no-EVA window (solar storm).
+  for (const storm of sc.noEva ?? [])
+    for (const a of plan.assignments)
+      if (task(a).isEva && a.start < storm.to && a.start + a.duration > storm.from)
+        v.push({ rule: 'AVAIL', message: `${a.jobId} at ${hh(a.start)} overlaps the ${storm.reason}` });
+
+  // Custom rules from templates: each template knows how to check itself.
+  (sc.customRules ?? []).forEach((r, i) => {
+    const id = (r.id ?? `C${i + 1}`) as RuleId;
+    if (on(id)) for (const message of templateFor(r.kind)?.check(sc, plan, r) ?? []) v.push({ rule: id, message });
+  });
   return v;
+}
+
+// Re-planning check: every job that started before `before` is unchanged,
+// unless one of its workers became unavailable (then it was handed over).
+export function checkFrozen(sc: Scenario, oldPlan: Plan, newPlan: Plan, before: number): string[] {
+  const now = new Map(newPlan.assignments.map((a) => [a.jobId, a]));
+  const out: string[] = [];
+  for (const a of oldPlan.assignments) {
+    if (a.start >= before) continue;
+    const handedOver = a.people.some((n) => (sc.unavailable ?? []).some((u) => u.person === n && u.from < a.start + a.duration && u.to > a.start));
+    if (handedOver) continue;
+    const b = now.get(a.jobId);
+    if (!b || b.start !== a.start || [...b.people].sort().join() !== [...a.people].sort().join())
+      out.push(`${a.jobId} changed although it was already in the past`);
+  }
+  return out;
 }
 
 // Soft-rule scores worked out from the plan itself (also used by the "why" panel later).

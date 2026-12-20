@@ -11,11 +11,17 @@
 
 import { Scenario, TaskDef, range } from './scenario';
 import { HARD_RULES, SOFT_RULES, SoftWeights, DEFAULT_WEIGHTS } from './rules';
+import { templateFor } from './custom';
+import type { Plan } from './plan';
 
-export type RuleId = 'R1' | 'R2' | 'R3' | 'R4' | 'R5' | 'R6' | 'R7';
-// Rows that are not rules you can switch off: the work list itself (DEMAND),
-// tidy-up ordering (ORDER), who is unavailable (AVAIL), soft-rule helpers (SOFT).
-export type RowTag = RuleId | 'DEMAND' | 'ORDER' | 'AVAIL' | 'SOFT';
+// Rules you can switch off: the seven hard rules, plus custom rules C1, C2, ...
+export type RuleId = 'R1' | 'R2' | 'R3' | 'R4' | 'R5' | 'R6' | 'R7' | `C${number}`;
+export const HARD_IDS: RuleId[] = ['R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7'];
+// Rows that are not switchable rules: the work list itself (DEMAND), tidy-up
+// ordering (ORDER), facts about the week such as illness or a solar storm
+// (AVAIL), hours already in the past (FROZEN), "what if" bans from the why
+// panel (BAN), and soft-rule helpers (SOFT).
+export type RowTag = RuleId | 'DEMAND' | 'ORDER' | 'AVAIL' | 'FROZEN' | 'BAN' | 'SOFT';
 export type Term = [number, string];
 export interface Row { name: string; tag: RowTag; terms: Term[]; op: '<=' | '>=' | '='; rhs: number }
 export interface Model {
@@ -38,6 +44,10 @@ export interface BuildOptions {
   weights?: SoftWeights;
   // Assignments in the previous plan, as "jobId|start|person" keys (for S4).
   previous?: Set<string>;
+  // Re-planning: jobs of this plan that start before `before` stay exactly as they were.
+  frozen?: { before: number; plan: Plan };
+  // "What if" bans: this person may not do this job (used by the why panel).
+  bans?: { jobId: string; person: string }[];
 }
 
 // Everything a rule file needs to add its rows.
@@ -65,7 +75,9 @@ export function makeJobs(sc: Scenario): Job[] {
   for (const task of sc.tasks) {
     if (task.perWeek) {
       // Can happen on any day.
-      const starts = range(0, sc.days - 1).flatMap((d) => task.startHours.map((h) => d * 24 + h));
+      let starts = range(0, sc.days - 1).flatMap((d) => task.startHours.map((h) => d * 24 + h));
+      // One-off jobs (an emergency repair) may only start inside their window.
+      if (task.window) starts = starts.filter((s) => s >= task.window![0] && s < task.window![1]);
       for (let k = 0; k < task.perWeek; k++) add(task, `${task.id}_k${k}`, starts);
       continue;
     }
@@ -149,7 +161,43 @@ export function buildModel(sc: Scenario, options: BuildOptions = {}) {
       for (const [, w] of busy[p][t]) ctx.addRow('AVAIL', `avail_${w}_${t}`, [[1, w]], '=', 0);
   }
 
+  // AVAIL: no EVA may overlap a no-EVA window (solar storm).
+  for (const storm of sc.noEva ?? [])
+    for (const j of jobs) if (j.task.isEva)
+      for (const s of j.starts)
+        if (s < storm.to && s + j.task.duration > storm.from) ctx.addRow('AVAIL', `storm_${j.index}_${s}`, [[1, zName(j, s)]], '=', 0);
+
+  // FROZEN: the past can't change. Jobs that started before the crisis stay put,
+  // except a job whose worker has just become unavailable (it is handed over).
+  if (options.frozen) {
+    const byId = new Map(jobs.map((j) => [j.id, j]));
+    const isOff = (name: string, from: number, to: number) =>
+      (sc.unavailable ?? []).some((u) => u.person === name && u.from < to && u.to > from);
+    for (const a of options.frozen.plan.assignments) {
+      const j = byId.get(a.jobId);
+      if (!j || a.start >= options.frozen.before || !j.starts.includes(a.start)) continue;
+      if (a.people.some((n) => isOff(n, a.start, a.start + a.duration))) continue;
+      ctx.addRow('FROZEN', `frz_${j.index}`, [[1, zName(j, a.start)]], '=', 1);
+      for (const n of a.people) {
+        const p = sc.crew.findIndex((c) => c.name === n);
+        if (p >= 0) ctx.addRow('FROZEN', `frz_${j.index}_${p}`, [[1, wName(j, a.start, p)]], '=', 1);
+      }
+    }
+  }
+
+  // BAN: "what if this person could not do this job?"
+  for (const ban of options.bans ?? []) {
+    const p = sc.crew.findIndex((c) => c.name === ban.person);
+    for (const j of jobs) if (j.id === ban.jobId && p >= 0)
+      for (const s of j.starts) ctx.addRow('BAN', `ban_${j.index}_${s}_${p}`, [[1, wName(j, s, p)]], '=', 0);
+  }
+
   for (const rule of HARD_RULES) if (!off.has(rule.id)) rule.apply(ctx);
+  // Custom rules from templates (2d), each with its own ID (C1, C2, ...).
+  (sc.customRules ?? []).forEach((r, i) => {
+    const id = (r.id ?? `C${i + 1}`) as RuleId;
+    if (!off.has(id)) templateFor(r.kind)?.apply(ctx, r, id);
+  });
   const weights = options.weights ?? DEFAULT_WEIGHTS;
   for (const rule of SOFT_RULES) if (weights[rule.id] > 0) rule.apply(ctx, weights[rule.id]);
 
