@@ -4,9 +4,11 @@
   "description": "A sci-fi base timetable built by a constraint solver, in the browser",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "vitest run",
     "typecheck": "tsc",
-    "spike": "tsx spike/run-node.ts"
+    "spike": "tsx spike/run-node.ts",
+    "dev": "vite",
+    "build": "vite build"
   },
   "keywords": [],
   "author": "",

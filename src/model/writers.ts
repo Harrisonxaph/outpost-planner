@@ -7,7 +7,7 @@ const fmt = (terms: Term[]) => {
   for (const [c, v] of terms) merged.set(v, (merged.get(v) ?? 0) + c);
   const parts: string[] = [];
   for (const [v, c] of merged) if (c !== 0) parts.push(`${c < 0 ? '-' : '+'} ${Math.abs(c)} ${v}`);
-  if (parts.length === 0) parts.push('+ 0 nightMax');
+  if (parts.length === 0) parts.push("0 _zero");
   const lines: string[] = [];
   for (let i = 0; i < parts.length; i += 12) lines.push(parts.slice(i, i + 12).join(' '));
   return lines.join('\n  ');

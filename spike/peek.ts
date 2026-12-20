@@ -5,7 +5,7 @@ import { FULL_WEEK } from '../src/model/scenario';
 const highs = await (await import('highs')).default();
 const { model, jobs } = buildModel(FULL_WEEK);
 const r = highs.solve(toLP(model), { time_limit: 8, mip_rel_gap: 0.01 });
-const on = (v: string) => (r.Columns[v]?.Primal ?? 0) > 0.5;
+const on = (v: string) => ((r.Columns[v] as any)?.Primal ?? 0) > 0.5;
 const grid = FULL_WEEK.crew.map(() => Array(168).fill('.'));
 for (const j of jobs) for (const s of j.starts) for (let p = 0; p < 8; p++)
   if (on(wName(j, s, p))) for (let t = s; t < s + j.task.duration; t++) grid[p][t] = j.task.id[0].toUpperCase();

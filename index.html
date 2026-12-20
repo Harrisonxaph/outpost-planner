@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Outpost Planner</title>
+</head>
+<body>
+  <!-- Stage 1: deliberately plain. Styling comes in Stage 2. -->
+  <h1>Outpost Planner</h1>
+  <p>
+    <label>Scenario <select id="scenario"></select></label>
+    <button id="solve">Solve</button>
+  </p>
+  <p id="status">Press Solve.</p>
+  <div id="clash"></div>
+  <p>
+    <label>Day <select id="day"></select></label>
+  </p>
+  <table id="grid" border="1"></table>
+  <p id="legend"></p>
+  <h2>Penalty points</h2>
+  <ul id="score"></ul>
+  <h2>Rule check</h2>
+  <ul id="check"></ul>
+  <script type="module" src="/src/app/main.ts"></script>
+</body>
+</html>

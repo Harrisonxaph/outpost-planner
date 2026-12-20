@@ -27,10 +27,20 @@ export interface TaskDef {
   isWatch?: boolean;
 }
 
+// A stretch of time when someone cannot work (illness, for example).
+// Slots are hours of the week: day 2 at 06:00 is slot 2 * 24 + 6 = 54.
+export interface Unavailable {
+  person: string;
+  from: number; // first slot off
+  to: number;   // first slot back (not included)
+  reason: string;
+}
+
 export interface Scenario {
   days: number;
   crew: Person[];
   tasks: TaskDef[];
+  unavailable?: Unavailable[];
 }
 
 // Hours 0..23 helper: range(a, b) = a, a+1, ..., b
@@ -78,3 +88,29 @@ export const TASKS: TaskDef[] = [
 ];
 
 export const FULL_WEEK: Scenario = { days: 7, crew: CREW, tasks: TASKS };
+
+// Is this person qualified for this task? (The meaning of rule R1.)
+// Used by both the solver model and the independent plan checker.
+export function qualified(person: Person, task: TaskDef): boolean {
+  if (task.isEva && !person.eva) return false;
+  if (task.skillsAny.length === 0) return true;
+  return task.skillsAny.some((s) => person.skills.includes(s));
+}
+
+// The rules' fixed numbers, in one place.
+export const LIMITS = {
+  sleepHours: 8,       // R3
+  maxDailyHours: 10,   // R4
+  evaRestHours: 3,     // R5
+};
+
+// Short names used in clash reports and the README.
+export const RULE_NAMES = {
+  R1: 'Skills: tasks are done by people with the needed skills',
+  R2: 'One place: nobody does two tasks in the same hour',
+  R3: 'Sleep: 8 unbroken off-duty hours every day',
+  R4: 'Workload: at most 10 working hours per person per day',
+  R5: 'EVA safety: one EVA per person per day, then 3 hours off',
+  R6: 'Watch: one person per shift, nobody on two shifts in a row',
+  R7: 'Fixed times: briefings at 08:00, comms windows at 09:00 and 21:00',
+} as const;
