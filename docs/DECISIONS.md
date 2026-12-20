@@ -131,6 +131,17 @@ The five invented S3 wishes are listed in [DESIGN.md](DESIGN.md).
 | 32 | **The repo is the single home.** Plans, log, decisions and learning notes live in `docs/`; `CLAUDE.md` holds the standing rules for every session. | Harrison asked not to jump between chats, docs and the page. |
 | 33 | **The docs are bundled into the page at build time** and shown under "Docs". They use the `marked` library to turn Markdown into HTML. | They work offline and update on every push, with no server. `marked` is small and handles tables. |
 
+## Choices made for Training mode
+
+| # | Choice | Why |
+|---|---|---|
+| 34 | **Progress is not saved.** Done marks and answers last only until the page closes. "Copy for the learning log" lets you keep an answer by pasting it. | The brief says "no stored data". Harrison skipped the question, and a skip is not a yes. He can overrule it. |
+| 35 | **Missions run the real solver, checker and guardrail, and judge your prediction against the real result.** No answers are hard-coded except the practice model's planted mistakes. | If the code changes, the missions stay true. A mission that lied would teach the wrong thing. |
+| 36 | **Feedback is a key-point checklist and a model answer, plus optional Claude feedback with your own key** (`src/translate/coach.ts`: effort low, fallback model on refusal, answer sent only when you press the button, nothing stored). | You judge yourself first; Claude is a second opinion, not a marker. Its reply is shown once and never used as training data. |
+| 37 | **A practice model for the eval mission:** it returns the right answers except six planted mistakes, offline and free. | You can see how an eval works without a key or any cost. |
+| 38 | **R4's limit is a scenario setting** (`maxDailyHours`, default 10 from `LIMITS`). | Missions and tests can try another limit without editing code. |
+
 ## Findings from exercises
 
+- **The guardrail accepts 30 hours a day (2026-12-20, found by the eval mission):** `max_daily_hours` uses the "count" field type, which allows 0–168. The eval expects "Okoro works at most 30 hours a day" to be refused, so the practice model scores 25, not 26. Left for exercise 7.
 - **Daily limit 9 instead of 10 (2026-12-20):** 2 of 55 tests fail, both crisis re-plans (Okoro ill; double crisis with Brandt) on day 3 at 06:00. The normal week still plans (8 crew × 9 h = 72 h against about 47 h of work on the busiest day). The limit was put back to 10.

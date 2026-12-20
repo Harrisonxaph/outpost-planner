@@ -10,13 +10,16 @@ import { PAGE_SCENARIOS } from './scenarios';
 import type { SolveJob, SweepJob } from './worker';
 import type { Plan, Assignment, SolveResult, ClashReport } from '../solver/solve';
 import type { Violation, SoftScore } from '../check/check';
-import { Scenario, TaskDef, qualified, LIMITS, RULE_NAMES } from '../model/scenario';
+import { Scenario, TaskDef, qualified, LIMITS, RULE_NAMES, dailyLimit } from '../model/scenario';
 import type { RuleId } from '../model/build';
 import { Crisis, applyCrisis, describeCrisis } from '../model/crises';
 import { TEMPLATES, CustomRule, validateRule, describeRule, templateFor } from '../model/custom';
 import { DEFAULT_WEIGHTS, SOFT_NAMES, SoftWeights, SoftId } from '../model/rules';
 import { MAX_INPUT_CHARS, translate } from '../translate/translate';
 import { setupDocs } from './docs';
+import { setupTraining } from './training-ui';
+import type { Ctx, ShowArgs, SolveReply } from './training';
+import { FULL_WEEK } from '../model/scenario';
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, props: Record<string, unknown> = {}, ...kids: (Node | string)[]): HTMLElementTagNameMap[K] => {
@@ -252,7 +255,7 @@ function openWhy(a: Assignment, person: string) {
   let worked = 0;
   for (const x of plan!.assignments) if (x.people.includes(person))
     for (let t = x.start; t < x.start + x.duration; t++) if (Math.floor(t / 24) === d) worked++;
-  facts.push(`${person} works ${worked} of ${LIMITS.maxDailyHours} allowed hours on day ${d + 1} (R4).`);
+  facts.push(`${person} works ${worked} of ${dailyLimit(sc)} allowed hours on day ${d + 1} (R4).`);
   $('why-facts').replaceChildren(...facts.map((f) => el('li', {}, f)));
   const box = $('why-whatif');
   box.replaceChildren();
@@ -509,6 +512,32 @@ $('eval-go').onclick = async () => {
   }
 };
 
+// ---------------- Training mode ----------------
+// Missions use the normal full week and the same worker as the rest of the page.
+let baselineP: Promise<SolveReply> | undefined;
+const trainingCtx: Ctx = {
+  solve: (sc, o = {}) => run({ kind: 'solve', sc, rulesOff: o.rulesOff ?? [], weights: o.weights ?? DEFAULT_WEIGHTS, previous: o.previous, frozen: o.frozen, timeLimitSec: o.timeLimitSec ?? TIME_LIMIT }),
+  sweep: async (sc, values) => (await run({ kind: 'sweep', sc, rulesOff: [], values, timeLimitSec: 5 })).rows,
+  baseline: () => {
+    baselineP ??= trainingCtx.solve(FULL_WEEK).then((m) => { if (!m.result.plan) baselineP = undefined; return m; });
+    return baselineP;
+  },
+};
+// Put a mission's plan on the timetable, with the same settings it was solved with.
+function showMission(s: ShowArgs) {
+  baseIdx = 0; scenarioSel.value = '0';
+  custom = []; drawCustom();
+  crises = s.crises ?? []; frozen = s.frozen;
+  rulesOff.clear(); (s.rulesOff ?? []).forEach((r) => rulesOff.add(r));
+  weights = { ...DEFAULT_WEIGHTS }; drawWeights(); drawRules();
+  moved = s.previous ? diffCells(s.previous, s.plan) : new Set();
+  plan = s.plan; planScore = s.score;
+  day = s.day ?? 0;
+  showClash(undefined, scenario()); showChecks(s.violations ?? [], []); showScore(s.score);
+  crisisLog(); drawDays(); drawGrid(); drawCrisisForm();
+  setStatus('Showing the plan from the training mission.');
+}
+
 // ---------------- start ----------------
 const scenarioSel = $('scenario') as HTMLSelectElement;
 PAGE_SCENARIOS.forEach((s, i) => scenarioSel.add(new Option(s.name, String(i))));
@@ -520,4 +549,5 @@ scenarioSel.onchange = () => {
 };
 $('solve').onclick = () => { crises = []; frozen = undefined; crisisLog(); plan_('fresh'); };
 setupDocs($('doc-tabs'), $('doc-body'));
+setupTraining($('tr-list'), $('tr-card'), { el, ctx: trainingCtx, show: showMission, busy: () => busy, setBusy, keyInput });
 drawLegend(); drawDays(); drawRules(); drawWeights(); drawCrisisForm(); drawTplFields(); drawCustom();

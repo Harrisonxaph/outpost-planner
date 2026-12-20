@@ -2,6 +2,20 @@
 
 Newest first. Each entry: what we did, what's next, open questions.
 
+## 2026-12-20: Training mode
+
+**Did**
+- Added Training mode at the top of the page: 9 missions (switches, two clash reports, the checker, Vale's 08:00 watch, trade-offs, double crisis, the guardrail, evals). Each one runs the real solver or guardrail, then asks Harrison to explain it back.
+- Key points, a model answer, optional Claude feedback (his key, kept in memory) and a "Copy for the learning log" button.
+- R4's daily limit is now a scenario setting (`maxDailyHours`), used by the model, the checker and the "why" panel.
+- 4 new tests (59 in all). Checked all 9 missions on an iPhone-sized screen: no errors, no sideways scrolling.
+- **Finding:** the eval mission showed our guardrail accepts "30 hours a day" (the hours field allows 0–168). Recorded as exercise 7, not fixed, so Harrison can fix it.
+
+**Next:** Harrison reviews Training mode and does the missions. Then exercise 1's explanation and exercise 7.
+
+**Open questions**
+- Defaults chosen because the two questions were skipped (choice 34): no saved progress; checklist plus optional Claude feedback. Harrison can overrule either.
+
 ## 2026-12-20: docs home
 
 **Did**

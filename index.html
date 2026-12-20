@@ -13,10 +13,17 @@
   <header class="masthead">
     <h1>Outpost Meridian</h1>
     <p class="sub">Eight crew, one week, seven hard rules. The solver runs on this device.</p>
-    <p class="sub"><a href="#docs" class="jump">Plan, log and learning notes</a></p>
+    <p class="sub"><a href="#training" class="jump">Training missions</a> <a href="#docs" class="jump">Plan, log and learning notes</a></p>
   </header>
 
   <main>
+    <section id="training" class="training" aria-labelledby="training-h">
+      <h2 id="training-h">Training</h2>
+      <p class="note">Nine short missions. Predict, run the real solver, then explain what happened in your own words. Nothing is saved: progress lasts until you close the page.</p>
+      <nav id="tr-list" class="tr-list" aria-label="Missions"></nav>
+      <article id="tr-card" class="tr-card"></article>
+    </section>
+
     <section class="console" aria-label="Plan the week">
       <label class="field">Starting week
         <select id="scenario"></select>

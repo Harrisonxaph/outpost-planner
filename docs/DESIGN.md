@@ -146,6 +146,7 @@ Each crisis starts at a day and hour you pick. The past stays frozen and the res
 | Weights and trade-offs | Sliders for S1–S4, and a button that solves five times with different night-fairness weights. | `worker.ts` sweep |
 | Add a rule (form) | Six rule templates you fill in. Checked, read back, then added. | `src/model/custom.ts` |
 | Add a rule (plain English) | Stage 3, below. | `src/translate/` |
+| Training | 9 missions: predict, run the real solver, explain it back. Key points, a model answer and optional Claude feedback. Nothing saved. | `src/app/training.ts`, `training-ui.ts`, `src/translate/coach.ts` |
 
 ## Stage 3: plain English to a rule
 
@@ -211,8 +212,8 @@ Added in Stages 2 and 3:
 | `src/model/` | The scenario, the rules (one file each in `rules/`), crises and rule templates |
 | `src/solver/solve.ts` | Runs HiGHS, reads the plan back, finds clashes |
 | `src/check/check.ts` | The independent plan checker and penalty scoring |
-| `src/translate/` | Stage 3: the translator, its guardrail and the evaluation |
-| `src/app/` | The page and the Web Worker |
+| `src/translate/` | Stage 3: the translator, its guardrail and the evaluation; `coach.ts` gives optional feedback in Training |
+| `src/app/` | The page, the Web Worker and Training mode (`training.ts` holds the missions; copy one to add your own) |
 | `test/` | All automated tests |
 | `spike/` | Stage 0 experiments |
 | `docs/` | These documents, also shown on the page under Docs |

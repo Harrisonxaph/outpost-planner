@@ -61,13 +61,22 @@ Done when: one live link has the app and its docs together.
 - [x] Explain back: Tanaka ill one day (R1 + R7)
 - [ ] Exercise 1: explain why only the crisis re-plans fail at a 9-hour limit
 - [ ] Questions 14–16 in LEARNING.md (R5, R6, Vale and the 08:00 watch)
-- [ ] Exercises 2–6
+- [ ] Exercises 2–7
+- [ ] Training missions 1–9 (explain-back answers go in LEARNING.md)
 
-## Proposed next: Training mode (not started, waiting for go-ahead)
+## Training mode ✅ (waiting for Harrison's review)
 
 Done when: you can learn every idea on the page itself, without the chat.
 
-- [ ] About 11 missions: briefing → predict → real solver run → explanation → type your answer
-- [ ] A daily-limit slider so exercise 1 can be tried on the page
-- [ ] Decide: should progress be remembered on the phone (an exception to "no stored data")?
-- [ ] Decide: checklist feedback only, or optional Claude feedback with your key?
+- [x] 9 missions at the top of the page: briefing → predict → real solver run → explanation → explain back
+- [x] Key-point checklist and a model answer for every mission
+- [x] Optional Claude feedback on your answer, with your own key
+- [x] "Copy for the learning log" button and "Show it on the timetable"
+- [x] Progress is not saved (keeps "no stored data"; choice 34). Harrison can overrule.
+- [x] The R4 daily limit is now a scenario setting (`maxDailyHours`), so a mission or test can change it without editing code
+- [ ] Not done: a daily-limit slider on the page. Left out so exercise 1 stays yours to explain first.
+
+## Proposed next (not started, waiting for go-ahead)
+
+- [ ] Exercise 7: fix the guardrail gap the eval mission found (30 hours a day is accepted)
+- [ ] Run the live evaluation with your own API key

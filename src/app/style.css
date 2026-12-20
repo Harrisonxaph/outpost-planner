@@ -152,7 +152,7 @@ button:disabled { opacity: 0.45; cursor: progress; }
 }
 .sheet::backdrop { background: rgb(10 14 22 / 0.65); }
 .sheet .close { float: right; background: transparent; color: var(--dust); border: none; font-size: 1.6rem; padding: 0 0.5rem; }
-.facts { padding-left: 1.1rem; }
+.tr-facts { padding-left: 1.1rem; }
 .facts li { margin-bottom: 0.3rem; }
 #why-whatif { display: grid; gap: 0.5rem; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -180,3 +180,54 @@ button:disabled { opacity: 0.45; cursor: progress; }
 .doc ul:has(input[type="checkbox"]) { list-style: none; padding-left: 0.25rem; }
 .doc details { background: var(--regolith); border-radius: var(--radius-s); padding: 0.3rem 0.6rem; margin-top: 0.3rem; }
 .doc hr { border: none; border-top: 1px solid var(--seam); margin: 1.5rem 0; }
+
+/* ---------------- Training mode ---------------- */
+.training { padding: 0.75rem 0.25rem 1.25rem; border-bottom: 1px solid var(--seam); margin-bottom: 0.5rem; }
+.training > h2 { margin: 0 0 0.25rem; }
+/* The mission strip: a real sequence, so the numbers carry meaning. */
+.tr-list { display: flex; gap: 0.4rem; overflow-x: auto; padding: 0.25rem 0 0.75rem; scroll-snap-type: x proximity; }
+.mission-btn {
+  flex: none; display: flex; align-items: center; gap: 0.45rem; scroll-snap-align: start;
+  background: transparent; color: var(--dust-dim); border: 1px solid var(--seam); border-radius: 999px;
+  padding: 0.3rem 0.8rem 0.3rem 0.35rem; min-height: 40px; font-size: 0.9rem; white-space: nowrap;
+}
+.mission-btn .mnum {
+  display: inline-grid; place-items: center; width: 1.7rem; height: 1.7rem; border-radius: 50%;
+  border: 1px solid var(--seam); font-weight: 600; color: var(--dust);
+}
+.mission-btn[aria-current="true"] { border-color: var(--oxygen); color: var(--dust); }
+.mission-btn[aria-current="true"] .mnum { background: var(--oxygen); color: var(--basalt); border-color: var(--oxygen); }
+.mission-btn.done .mnum { background: var(--sodium); border-color: var(--sodium); color: var(--basalt); }
+.tr-card { background: var(--regolith); border-radius: var(--radius-m); padding: 1rem; max-width: 46rem; }
+.tr-card h3 { margin: 0 0 0.6rem; font-size: 1.35rem; line-height: 1.2; }
+.tr-card h4 { margin: 1.25rem 0 0.4rem; font-size: 1.05rem; color: var(--oxygen); }
+.tr-card p { max-width: 38rem; line-height: 1.5; }
+.tr-card .idea { color: var(--sodium); margin: 0 0 0.25rem; font-size: 0.95rem; }
+.choices { border: 0; padding: 0; margin: 1rem 0 0.75rem; display: grid; gap: 0.4rem; }
+.choices legend { font-weight: 600; margin-bottom: 0.5rem; padding: 0; line-height: 1.4; }
+.choice {
+  display: flex; gap: 0.6rem; align-items: center; padding: 0.55rem 0.7rem; min-height: 44px;
+  border: 1px solid var(--seam); border-radius: var(--radius-s); background: var(--basalt); cursor: pointer;
+}
+.choice:has(input:checked) { border-color: var(--oxygen); }
+.choice input { width: 1.2rem; height: 1.2rem; min-height: auto; accent-color: var(--oxygen); flex: none; margin: 0; }
+.choices:disabled .choice { opacity: 0.75; cursor: default; }
+.tr-result { margin-top: 0.9rem; }
+.verdict { font-weight: 600; font-size: 1.05rem; padding-left: 0.7rem; border-left: 4px solid; }
+.verdict.good { border-color: var(--oxygen); }
+.verdict.miss { border-color: var(--sodium); }
+.tr-facts { padding-left: 1.1rem; margin: 0.5rem 0 0.75rem; display: grid; gap: 0.35rem; overflow-wrap: anywhere; }
+.tr-after textarea { width: 100%; box-sizing: border-box; margin: 0.25rem 0 0.6rem; }
+.tr-after .ask { font-weight: 600; }
+.tr-after > button, .tr-check button { margin: 0 0.5rem 0.5rem 0; }
+.tr-check { border-top: 1px solid var(--seam); margin-top: 0.5rem; padding-top: 0.75rem; }
+.keypoints { list-style: none; padding: 0; margin: 0 0 0.75rem; display: grid; gap: 0.5rem; }
+.keypoints label { display: flex; gap: 0.6rem; align-items: flex-start; }
+.keypoints input { width: 1.2rem; height: 1.2rem; min-height: auto; margin-top: 0.2rem; accent-color: var(--sodium); flex: none; }
+.tr-check details { margin-bottom: 0.9rem; }
+.tr-check summary { cursor: pointer; color: var(--oxygen); padding: 0.4rem 0; }
+.coach-box { background: var(--basalt); border-radius: var(--radius-s); padding: 0.75rem; margin-bottom: 0.75rem; }
+.coach-box .field { margin-bottom: 0.6rem; }
+.coach { white-space: pre-line; margin: 0.25rem 0 0; }
+.jump + .jump { margin-left: 1rem; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

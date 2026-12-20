@@ -263,6 +263,10 @@ worst? Did the guardrail catch anything the model got wrong?
 15. R6 says nobody does two watch shifts in a row. Why does that matter more than R4 alone?
 16. Vale must attend the 08:00 briefing. Which watch shift can Vale therefore never take, and which rule stops it?
 
+## Training mode
+
+The Training section at the top of the page has 9 missions. Each one asks you to predict, runs the real solver, then asks you to explain it back. Use "Copy for the learning log" and paste your answers here (or in chat) so they are kept.
+
 ## Exercises (do them in order)
 
 1. **Change a number.** Set `maxDailyHours` in `src/model/scenario.ts` to 9. Run `npm test`. Which tests fail, and why?
@@ -271,6 +275,7 @@ worst? Did the guardrail catch anything the model got wrong?
 4. **Add a hard rule.** Follow "How to add a rule yourself" in [DESIGN.md](DESIGN.md) to write R8 "nobody does the night watch two nights running". Write a checker test that breaks it on purpose.
 5. **Add an eval case.** Write three new sentences for your new template in `eval-cases.ts`, including one the model *should* refuse.
 6. **Explain a clash.** Answer question 9 above. Then make the page wait longer (`TIME_LIMIT` in `src/app/main.ts`) so it can show the clash itself.
+7. **Fix a guardrail gap.** The eval mission (Training 9) found that "Okoro works at most 30 hours a day" gets through `validateRule`. Make `max_daily_hours` accept only 1 to 24 hours. Then: the mission should score 26, and `test/training.test.ts` needs its expected number changed. Why is that test change right, and not cheating?
 
 ## Glossary
 

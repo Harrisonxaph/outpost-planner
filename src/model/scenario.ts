@@ -47,6 +47,7 @@ export interface Scenario {
   unavailable?: Unavailable[];
   noEva?: NoEva[];
   customRules?: import('./custom').CustomRule[]; // rules added from templates (2d)
+  maxDailyHours?: number; // R4 limit for this week; LIMITS.maxDailyHours if not set
 }
 
 // Hours 0..23 helper: range(a, b) = a, a+1, ..., b
@@ -120,3 +121,6 @@ export const RULE_NAMES = {
   R6: 'Watch: one person per shift, nobody on two shifts in a row',
   R7: 'Fixed times: briefings at 08:00, comms windows at 09:00 and 21:00',
 } as const;
+
+// R4's daily limit for a scenario (Training mode can change it).
+export const dailyLimit = (sc: Scenario) => sc.maxDailyHours ?? LIMITS.maxDailyHours;

@@ -2,7 +2,7 @@
 // finished plan and checks every hard rule directly, the way a person would.
 // The tests run it on every plan, so a bug in the model can't hide.
 import { Plan } from '../solver/solve';
-import { Scenario, qualified, LIMITS, range } from '../model/scenario';
+import { Scenario, qualified, LIMITS, range, dailyLimit } from '../model/scenario';
 import { makeJobs, RuleId } from '../model/build';
 import { PREFERENCES, SoftWeights, DEFAULT_WEIGHTS } from '../model/rules';
 import { templateFor } from '../model/custom';
@@ -75,7 +75,7 @@ export function checkPlan(sc: Scenario, plan: Plan, rulesOff: RuleId[] = []): Vi
       }
       // R4: at most 10 working hours.
       const worked = day.filter((jobs) => jobs.length).length;
-      if (on('R4') && worked > LIMITS.maxDailyHours) v.push({ rule: 'R4', message: `${name} works ${worked} h on day ${d + 1}` });
+      if (on('R4') && worked > dailyLimit(sc)) v.push({ rule: 'R4', message: `${name} works ${worked} h on day ${d + 1}` });
     }
   }
 
