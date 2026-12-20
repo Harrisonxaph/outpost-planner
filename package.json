@@ -1,0 +1,26 @@
+{
+  "name": "outpost-planner",
+  "version": "1.0.0",
+  "description": "A sci-fi base timetable built by a constraint solver, in the browser",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "typecheck": "tsc",
+    "spike": "tsx spike/run-node.ts"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "highs": "^1.16.1",
+    "z3-solver": "^5.5.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2"
+  },
+  "type": "module"
+}

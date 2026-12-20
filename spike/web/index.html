@@ -1,0 +1,12 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Solver spike</title><pre id="out">running…</pre>
+<script type="module">
+const t0 = performance.now();
+const w = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
+w.postMessage(Number(new URLSearchParams(location.search).get('limit') ?? 20));
+w.onmessage = (e) => {
+  const r = { ...e.data, pageToResultMs: Math.round(performance.now() - t0) };
+  document.getElementById('out').textContent = JSON.stringify(r, null, 1);
+  window.__result = r;
+};
+</script>
