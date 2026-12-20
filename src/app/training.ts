@@ -105,7 +105,8 @@ export const MISSIONS: Mission[] = [
     title: 'Tanaka ill all week',
     idea: 'Clash reports explain "impossible"',
     briefing: [
-      'Tanaka is the only crew member with the Comms skill. Comms windows happen twice a day.',
+      'Tanaka is the only crew member with the Comms skill. Comms windows happen twice a day, at 09:00 and 21:00.',
+      'The two rules that matter here: R1 (skills) says a job can only be done by someone with the right skill. R7 (fixed times) says comms windows must start at exactly 09:00 and 21:00.',
       'If no plan exists, the page runs a clash report: it switches rules off one at a time to find a smallest group of rules that cannot all hold together.',
     ],
     question: 'Tanaka is ill for the whole week. Which rules will the clash report name?',
@@ -133,7 +134,9 @@ export const MISSIONS: Mission[] = [
     title: 'Tanaka ill for one day',
     idea: 'Clashes can need two rules',
     briefing: [
-      'Same crew, but now Tanaka is ill for 24 hours from day 3 at 06:00. The day 3 21:00 window and the day 4 09:00 window fall inside that time.',
+      'Same crew, but now Tanaka is ill for 24 hours: from day 3 at 06:00 until day 4 at 06:00. The day 3 09:00 and day 3 21:00 comms windows fall inside that time.',
+      'Remember: R1 says only someone with Comms (only Tanaka) can do a comms window. R7 says the windows must start at exactly 09:00 and 21:00.',
+      'How to work it out: a rule belongs in the clash if switching it off ALONE would let a plan exist. Try each one in your head. If R1 were off, could someone else cover the missed windows? If R7 were off, could the windows move to hours when Tanaka is well?',
     ],
     question: 'Which rules will the clash report name this time?',
     choices: ['R1 alone', 'R1 and R7', 'R7 alone', 'None: a plan still exists'],
