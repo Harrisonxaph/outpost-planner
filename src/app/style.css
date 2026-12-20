@@ -157,3 +157,26 @@ button:disabled { opacity: 0.45; cursor: progress; }
 #why-whatif { display: grid; gap: 0.5rem; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 [hidden] { display: none !important; }
+
+/* ---- docs ---- */
+.jump { color: var(--oxygen); }
+.docs { border-top: 1px solid var(--seam); padding: 1.25rem 0.25rem 0; scroll-margin-top: 0.5rem; }
+.doc-tabs { position: sticky; top: 0; background: var(--basalt); padding: 0.5rem 0; z-index: 1; }
+.doc { font-size: 0.97rem; line-height: 1.6; }
+.doc h1 { font-size: 1.6rem; line-height: 1.15; margin: 0.75rem 0 0.5rem; }
+.doc h2 { font-size: 1.3rem; margin: 1.75rem 0 0.4rem; color: var(--oxygen); }
+.doc h3 { font-size: 1.08rem; margin: 1.25rem 0 0.3rem; }
+.doc p, .doc li { max-width: 40rem; }
+.doc a { color: var(--oxygen); overflow-wrap: anywhere; }
+.doc code { background: var(--regolith); padding: 0.05rem 0.3rem; border-radius: 3px; font-size: 0.88em; overflow-wrap: anywhere; }
+.doc pre { background: var(--regolith); padding: 0.7rem; border-radius: var(--radius-s); overflow-x: auto; font-size: 0.82rem; }
+.doc pre code { background: none; padding: 0; overflow-wrap: normal; }
+.doc blockquote { margin: 0.5rem 0; padding: 0.25rem 0 0.25rem 0.9rem; border-left: 3px solid var(--seam); color: var(--dust-dim); }
+.doc-scroll { overflow-x: auto; margin: 0.6rem 0; }
+.doc table { border-collapse: collapse; font-size: 0.88rem; min-width: 100%; }
+.doc th, .doc td { text-align: left; vertical-align: top; padding: 0.35rem 0.5rem; border-bottom: 1px solid var(--seam); min-width: 6rem; }
+.doc th { color: var(--dust-dim); font-weight: 600; }
+.doc input[type="checkbox"] { min-height: auto; accent-color: var(--oxygen); margin-right: 0.4rem; }
+.doc ul:has(input[type="checkbox"]) { list-style: none; padding-left: 0.25rem; }
+.doc details { background: var(--regolith); border-radius: var(--radius-s); padding: 0.3rem 0.6rem; margin-top: 0.3rem; }
+.doc hr { border: none; border-top: 1px solid var(--seam); margin: 1.5rem 0; }

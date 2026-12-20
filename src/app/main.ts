@@ -16,6 +16,7 @@ import { Crisis, applyCrisis, describeCrisis } from '../model/crises';
 import { TEMPLATES, CustomRule, validateRule, describeRule, templateFor } from '../model/custom';
 import { DEFAULT_WEIGHTS, SOFT_NAMES, SoftWeights, SoftId } from '../model/rules';
 import { MAX_INPUT_CHARS, translate } from '../translate/translate';
+import { setupDocs } from './docs';
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, props: Record<string, unknown> = {}, ...kids: (Node | string)[]): HTMLElementTagNameMap[K] => {
@@ -518,4 +519,5 @@ scenarioSel.onchange = () => {
   showChecks(undefined, []); showScore(undefined);
 };
 $('solve').onclick = () => { crises = []; frozen = undefined; crisisLog(); plan_('fresh'); };
+setupDocs($('doc-tabs'), $('doc-body'));
 drawLegend(); drawDays(); drawRules(); drawWeights(); drawCrisisForm(); drawTplFields(); drawCustom();

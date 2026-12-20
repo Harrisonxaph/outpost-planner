@@ -2,7 +2,6 @@
   "name": "outpost-planner",
   "version": "1.0.0",
   "description": "A sci-fi base timetable built by a constraint solver, in the browser",
-  
   "scripts": {
     "test": "vitest run",
     "typecheck": "tsc",
@@ -19,6 +18,7 @@
     "@fontsource/barlow": "^5.3.1",
     "@fontsource/barlow-semi-condensed": "^5.3.1",
     "highs": "^1.16.1",
+    "marked": "^15.0.12",
     "z3-solver": "^5.5.0"
   },
   "devDependencies": {
