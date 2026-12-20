@@ -72,7 +72,7 @@ Done when: you can learn every idea on the page itself, without the chat.
 - [x] Key-point checklist and a model answer for every mission
 - [x] Optional Claude feedback on your answer, with your own key
 - [x] "Copy for the learning log" button and "Show it on the timetable"
-- [x] Progress is not saved (keeps "no stored data"; choice 34). Harrison can overrule.
+- [x] Progress is not saved (keeps "no stored data"; choice 34). Confirmed by Harrison.
 - [x] The R4 daily limit is now a scenario setting (`maxDailyHours`), so a mission or test can change it without editing code
 - [ ] Not done: a daily-limit slider on the page. Left out so exercise 1 stays yours to explain first.
 

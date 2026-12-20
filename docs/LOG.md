@@ -13,8 +13,8 @@ Newest first. Each entry: what we did, what's next, open questions.
 
 **Next:** Harrison reviews Training mode and does the missions. Then exercise 1's explanation and exercise 7.
 
-**Open questions**
-- Defaults chosen because the two questions were skipped (choice 34): no saved progress; checklist plus optional Claude feedback. Harrison can overrule either.
+**Decided**
+- Harrison confirmed both defaults: no saved progress; checklist plus optional Claude feedback (choices 34 and 36).
 
 ## 2026-12-20: docs home
 

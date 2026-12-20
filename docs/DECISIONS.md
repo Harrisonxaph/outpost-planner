@@ -135,9 +135,9 @@ The five invented S3 wishes are listed in [DESIGN.md](DESIGN.md).
 
 | # | Choice | Why |
 |---|---|---|
-| 34 | **Progress is not saved.** Done marks and answers last only until the page closes. "Copy for the learning log" lets you keep an answer by pasting it. | The brief says "no stored data". Harrison skipped the question, and a skip is not a yes. He can overrule it. |
+| 34 | **Progress is not saved.** Done marks and answers last only until the page closes. "Copy for the learning log" lets you keep an answer by pasting it. | The brief says "no stored data". Confirmed by Harrison on 2026-12-20 ("go with your recommendation"). |
 | 35 | **Missions run the real solver, checker and guardrail, and judge your prediction against the real result.** No answers are hard-coded except the practice model's planted mistakes. | If the code changes, the missions stay true. A mission that lied would teach the wrong thing. |
-| 36 | **Feedback is a key-point checklist and a model answer, plus optional Claude feedback with your own key** (`src/translate/coach.ts`: effort low, fallback model on refusal, answer sent only when you press the button, nothing stored). | You judge yourself first; Claude is a second opinion, not a marker. Its reply is shown once and never used as training data. |
+| 36 | **Feedback is a key-point checklist and a model answer, plus optional Claude feedback with your own key** (`src/translate/coach.ts`: effort low, fallback model on refusal, answer sent only when you press the button, nothing stored). | You judge yourself first; Claude is a second opinion, not a marker. Its reply is shown once and never used as training data. Confirmed by Harrison on 2026-12-20. |
 | 37 | **A practice model for the eval mission:** it returns the right answers except six planted mistakes, offline and free. | You can see how an eval works without a key or any cost. |
 | 38 | **R4's limit is a scenario setting** (`maxDailyHours`, default 10 from `LIMITS`). | Missions and tests can try another limit without editing code. |
 
