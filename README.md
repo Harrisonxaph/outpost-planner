@@ -268,7 +268,7 @@ your sentence
 | 28 | **Evaluation is measurement only.** 30 cases, never used to train or tune a model. | Project rule: no training, no AI output as training data. |
 | 29 | **Offline via a service worker** (vite-plugin-pwa) that caches the page, the solver and its 4 MB WebAssembly file. Fonts are bundled, not fetched from a font service. | The planner must work with no signal. The translator still needs internet. |
 | 30 | **Design: moon-base materials.** Basalt background `#1A2130`, regolith panels `#283142`, moon-dust text `#E4DFD2`. Amber `#F0A239` means only "this changed"; oxygen blue `#7CC4D6` means "you can act here". Barlow typefaces, sentence case, tabular numbers. Motion only for the moved-cell glow, and none if your phone asks for reduced motion. | One colour, one meaning, so a crisis re-plan is readable at a glance. |
-| 31 | **Published with GitHub Pages** by `.github/workflows/pages.yml` on every push to `main`. | A free static host. On a free GitHub plan the repo must be public. |
+| 31 | **Published with GitHub Pages** by `.github/workflows/pages.yml` on every push to `main`. The build always runs as a check; publishing runs only when the repo is public. | A free static host. A free GitHub plan has no Pages for private repos, so publishing from a private repo would fail on every push. |
 
 ## Running the spike yourself
 
